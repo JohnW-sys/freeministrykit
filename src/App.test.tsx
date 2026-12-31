@@ -1,0 +1,56 @@
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { AppRoutes } from './App'
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+    </MemoryRouter>,
+  )
+}
+
+describe('routes and rendering', () => {
+  it('renders the redesigned home hub', () => {
+    renderAt('/')
+    expect(screen.getByRole('heading', { name: /church tools that stay on your device/i })).toBeInTheDocument()
+    expect(screen.getAllByText('FreeMinistryKit').length).toBeGreaterThan(1)
+    expect(screen.getByText('freeministrykit.com')).toBeInTheDocument()
+    expect(screen.getByPlaceholderText(/search tools/i)).toBeInTheDocument()
+    expect(screen.getByText(/22 free tools/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /drop any file/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /sermon time estimator/i })).toBeInTheDocument()
+    expect(screen.getAllByRole('link', { name: /sermon length/i }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('tab', { name: /small groups/i })).toBeInTheDocument()
+    expect(screen.getByText(/nothing uploaded/i)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['/tools/sermon-length', 'Sermon Length & Pacing Calculator'],
+    ['/tools/sermon-outline', 'Sermon Outline & Pulpit Sheet Builder'],
+    ['/tools/order-of-service', 'Sunday Order-of-Service Run-Sheet Builder'],
+    ['/tools/discussion-guide', 'Small-Group Discussion Guide Maker'],
+    ['/tools/reading-plan', 'Custom Bible Reading Plan Maker'],
+    ['/tools/verse-graphic', 'Scripture Verse Slide & Graphic Maker'],
+    ['/tools/memory-deck', 'Scripture Memory Flashcard Deck'],
+    ['/tools/creeds', 'Historic Creeds & Confessions Explorer'],
+    ['/tools/merge-pdf', 'Merge PDFs'],
+    ['/tools/split-pdf', 'Split & Extract PDF Pages'],
+    ['/tools/organize-pdf', 'PDF Page Organizer'],
+    ['/tools/images-to-pdf', 'Images to PDF'],
+    ['/tools/compress-pdf', 'Compress PDF'],
+    ['/tools/sign-pdf', 'Sign & Stamp PDF'],
+    ['/tools/qr-code', 'Church QR Code Maker'],
+    ['/tools/image-resizer', 'Image Resizer & Compressor'],
+    ['/tools/image-converter', 'Image Converter'],
+    ['/tools/connect-card', 'Printable Invite & Connect Card Maker'],
+    ['/tools/preaching-calendar', 'Preaching Calendar & Series Planner'],
+    ['/tools/passage-formatter', 'Scripture Passage Formatter'],
+    ['/tools/volunteer-scheduler', 'Volunteer & Small-Group Rotation Scheduler'],
+    ['/tools/text-cleaner', 'Clean Text & Reading-Time Formatter'],
+  ])('renders %s', (path, heading) => {
+    renderAt(path)
+    expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()
+  })
+})

@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { AppRoutes } from '../App'
+import { HOME_SEO, TOOL_GUIDES, TOOL_SEO } from '../data/seo'
+import { TOOLS } from '../data/tools'
+import { buildRobotsTxt, buildSitemapXml } from './seo'
+import { DEFAULT_SITE_URL } from './siteUrl'
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppRoutes />
+    </MemoryRouter>,
+  )
+}
+
+describe('SEO metadata and crawl files', () => {
+  it('gives the home page and all 22 tools unique titles, descriptions, and FAQs', () => {
+    expect(TOOLS).toHaveLength(22)
+    const titles = [HOME_SEO.title, ...TOOLS.map((tool) => TOOL_SEO[tool.slug].title)]
+    const descriptions = [HOME_SEO.description, ...TOOLS.map((tool) => TOOL_SEO[tool.slug].description)]
+    expect(new Set(titles).size).toBe(23)
+    expect(new Set(descriptions).size).toBe(23)
+    expect(titles.every((title) => title.endsWith('| FreeMinistryKit'))).toBe(true)
+    expect(titles.some((title) => title.includes('ShepherdKit'))).toBe(false)
+
+    for (const tool of TOOLS) {
+      const seo = TOOL_SEO[tool.slug]
+      const guide = TOOL_GUIDES[tool.slug]
+      expect(seo.path).toBe(tool.path)
+      expect(seo.title.length).toBeGreaterThan(20)
+      expect(seo.description.length).toBeGreaterThan(50)
+      expect(guide.steps.length).toBeGreaterThanOrEqual(3)
+      expect(guide.faqs.length).toBeGreaterThanOrEqual(3)
+      expect(guide.related.length).toBeGreaterThanOrEqual(3)
+      for (const related of guide.related) {
+        expect(TOOLS.some((item) => item.slug === related)).toBe(true)
+      }
+    }
+  })
+
+  it('lists the home page and every tool in sitemap.xml and points robots.txt at it', () => {
+    const sitemap = buildSitemapXml(DEFAULT_SITE_URL)
+    const robots = buildRobotsTxt(DEFAULT_SITE_URL)
+    expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/</loc>`)
+    expect(sitemap).toContain('<lastmod>')
+    expect(sitemap).toContain('<changefreq>')
+    expect(sitemap).toContain('<priority>')
+    for (const tool of TOOLS) {
+      expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}${tool.path}</loc>`)
+    }
+    expect(robots).toContain('Allow: /')
+    expect(robots).toContain(`Sitemap: ${DEFAULT_SITE_URL}/sitemap.xml`)
+
+    const publicRobots = readFileSync(resolve('public/robots.txt'), 'utf8')
+    const publicSitemap = readFileSync(resolve('public/sitemap.xml'), 'utf8')
+    expect(publicRobots).toContain('Sitemap: https://freeministrykit.com/sitemap.xml')
+    expect(publicSitemap).toContain('https://freeministrykit.com/tools/merge-pdf')
+  })
+
+  it('updates home page metadata and WebApplication structured data', () => {
+    renderAt('/')
+    expect(document.title).toBe(HOME_SEO.title)
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
+      HOME_SEO.description,
+    )
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${DEFAULT_SITE_URL}/`,
+    )
+    expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('WebApplication')
+    expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('FreeMinistryKit')
+    expect(screen.getAllByText('FreeMinistryKit').length).toBeGreaterThan(1)
+  })
+
+  it.each(TOOLS.map((tool) => [tool.path, tool.slug]))(
+    'updates metadata and renders the guide on %s',
+    (path, slug) => {
+      renderAt(path)
+      expect(document.title).toBe(TOOL_SEO[slug].title)
+      expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
+        TOOL_SEO[slug].description,
+      )
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+        `${DEFAULT_SITE_URL}${path}`,
+      )
+      expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+        TOOL_SEO[slug].title,
+      )
+      expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('FreeMinistryKit')
+      expect(screen.getAllByText(/FreeMinistryKit/).length).toBeGreaterThan(1)
+      expect(screen.getByRole('heading', { name: 'How to use this tool' })).toBeInTheDocument()
+      expect(screen.getByText(TOOL_GUIDES[slug].faqs[0].question)).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Related tools' })).toBeInTheDocument()
+    },
+  )
+})

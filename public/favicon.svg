@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FreeMinistryKit">
+  <rect width="64" height="64" rx="14" fill="#1c2430"/>
+  <path d="M20 46c8-2 12-10 12-20 0-8 4-14 12-16" fill="none" stroke="#d4b483" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="44" cy="12" r="4" fill="#d4b483"/>
+  <path d="M18 48h28" stroke="#f6f1e7" stroke-width="3" stroke-linecap="round"/>
+</svg>
