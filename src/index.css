@@ -185,7 +185,8 @@ textarea {
 }
 
 .home,
-.tool-page {
+.tool-page,
+.sponsor-page {
   padding: 1.6rem 0 3rem;
 }
 
@@ -813,12 +814,36 @@ tr.marked td {
   padding: 1rem 1.05rem;
 }
 
-.sponsor-placeholder {
-  border: 1px dashed var(--line);
-  border-radius: 0.7rem;
-  padding: 0.8rem;
-  color: var(--muted);
-  text-align: center;
+.sponsor-spot a {
+  color: var(--navy);
+  font-weight: 650;
+}
+
+.sponsor-hero {
+  padding: 0.2rem 0 1.1rem;
+}
+
+.sponsor-section {
+  margin-bottom: 1rem;
+}
+
+.sponsor-section p:last-child {
+  margin-bottom: 0;
+}
+
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0.9rem 0 0.7rem;
+}
+
+.contact-actions .btn {
+  text-decoration: none;
+}
+
+.copy-status {
+  margin: 0;
 }
 
 .empty {
@@ -889,7 +914,8 @@ tr.done td {
   }
 
   .home,
-  .tool-page {
+  .tool-page,
+  .sponsor-page {
     padding-top: 1.1rem;
   }
 }

@@ -27,6 +27,15 @@ export const HOME_SEO: PageSeo = {
   priority: '1.0',
 }
 
+export const SPONSOR_SEO: PageSeo = {
+  path: '/sponsor',
+  title: 'Sponsor & Contact | FreeMinistryKit',
+  description:
+    'Sponsor FreeMinistryKit or send feedback. 22 free, no-sign-up browser tools for pastors, small-group leaders, church admins, and Bible readers. Contact hello@freeministrykit.com.',
+  changefreq: 'monthly',
+  priority: '0.6',
+}
+
 export const TOOL_SEO: Record<string, PageSeo> = {
   'sermon-length': {
     path: '/tools/sermon-length',
@@ -837,5 +846,5 @@ export function toolGuide(slug: string): ToolGuide | undefined {
 }
 
 export function allIndexablePages(): PageSeo[] {
-  return [HOME_SEO, ...Object.values(TOOL_SEO)]
+  return [HOME_SEO, SPONSOR_SEO, ...Object.values(TOOL_SEO)]
 }

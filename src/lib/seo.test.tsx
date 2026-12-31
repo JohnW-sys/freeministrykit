@@ -4,7 +4,8 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AppRoutes } from '../App'
-import { HOME_SEO, TOOL_GUIDES, TOOL_SEO } from '../data/seo'
+import { CONTACT_EMAIL, FEEDBACK_MAILTO, SPONSOR_MAILTO } from '../data/contact'
+import { HOME_SEO, SPONSOR_SEO, TOOL_GUIDES, TOOL_SEO } from '../data/seo'
 import { TOOLS } from '../data/tools'
 import { buildRobotsTxt, buildSitemapXml } from './seo'
 import { DEFAULT_SITE_URL } from './siteUrl'
@@ -18,14 +19,21 @@ function renderAt(path: string) {
 }
 
 describe('SEO metadata and crawl files', () => {
-  it('gives the home page and all 22 tools unique titles, descriptions, and FAQs', () => {
+  it('gives the home page, sponsor page, and all 22 tools unique titles, descriptions, and FAQs', () => {
     expect(TOOLS).toHaveLength(22)
-    const titles = [HOME_SEO.title, ...TOOLS.map((tool) => TOOL_SEO[tool.slug].title)]
-    const descriptions = [HOME_SEO.description, ...TOOLS.map((tool) => TOOL_SEO[tool.slug].description)]
-    expect(new Set(titles).size).toBe(23)
-    expect(new Set(descriptions).size).toBe(23)
+    const titles = [HOME_SEO.title, SPONSOR_SEO.title, ...TOOLS.map((tool) => TOOL_SEO[tool.slug].title)]
+    const descriptions = [
+      HOME_SEO.description,
+      SPONSOR_SEO.description,
+      ...TOOLS.map((tool) => TOOL_SEO[tool.slug].description),
+    ]
+    expect(new Set(titles).size).toBe(24)
+    expect(new Set(descriptions).size).toBe(24)
     expect(titles.every((title) => title.endsWith('| FreeMinistryKit'))).toBe(true)
     expect(titles.some((title) => title.includes('ShepherdKit'))).toBe(false)
+    expect(SPONSOR_SEO.title).toBe('Sponsor & Contact | FreeMinistryKit')
+    expect(SPONSOR_SEO.path).toBe('/sponsor')
+    expect(SPONSOR_SEO.description).toContain(CONTACT_EMAIL)
 
     for (const tool of TOOLS) {
       const seo = TOOL_SEO[tool.slug]
@@ -42,10 +50,11 @@ describe('SEO metadata and crawl files', () => {
     }
   })
 
-  it('lists the home page and every tool in sitemap.xml and points robots.txt at it', () => {
+  it('lists the home page, sponsor page, and every tool in sitemap.xml and points robots.txt at it', () => {
     const sitemap = buildSitemapXml(DEFAULT_SITE_URL)
     const robots = buildRobotsTxt(DEFAULT_SITE_URL)
     expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/</loc>`)
+    expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/sponsor</loc>`)
     expect(sitemap).toContain('<lastmod>')
     expect(sitemap).toContain('<changefreq>')
     expect(sitemap).toContain('<priority>')
@@ -58,6 +67,7 @@ describe('SEO metadata and crawl files', () => {
     const publicRobots = readFileSync(resolve('public/robots.txt'), 'utf8')
     const publicSitemap = readFileSync(resolve('public/sitemap.xml'), 'utf8')
     expect(publicRobots).toContain('Sitemap: https://freeministrykit.com/sitemap.xml')
+    expect(publicSitemap).toContain('https://freeministrykit.com/sponsor')
     expect(publicSitemap).toContain('https://freeministrykit.com/tools/merge-pdf')
   })
 
@@ -73,6 +83,40 @@ describe('SEO metadata and crawl files', () => {
     expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('WebApplication')
     expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('FreeMinistryKit')
     expect(screen.getAllByText('FreeMinistryKit').length).toBeGreaterThan(1)
+    expect(screen.getByRole('link', { name: 'Sponsor FreeMinistryKit' })).toHaveAttribute('href', '/sponsor')
+    expect(screen.getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute(
+      'href',
+      `mailto:${CONTACT_EMAIL}`,
+    )
+  })
+
+  it('updates sponsor page metadata, Open Graph tags, and contact links', () => {
+    renderAt('/sponsor')
+    expect(document.title).toBe(SPONSOR_SEO.title)
+    expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
+      SPONSOR_SEO.description,
+    )
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${DEFAULT_SITE_URL}/sponsor`,
+    )
+    expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
+      SPONSOR_SEO.title,
+    )
+    expect(document.querySelector('meta[property="og:description"]')?.getAttribute('content')).toBe(
+      SPONSOR_SEO.description,
+    )
+    expect(document.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(
+      `${DEFAULT_SITE_URL}/sponsor`,
+    )
+    expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('ContactPage')
+    expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain(CONTACT_EMAIL)
+    expect(screen.getByRole('heading', { name: /keep these church tools free/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Sponsor Inquiry' })).toHaveAttribute('href', SPONSOR_MAILTO)
+    expect(screen.getByRole('link', { name: 'General Feedback / Tool Request' })).toHaveAttribute(
+      'href',
+      FEEDBACK_MAILTO,
+    )
+    expect(screen.getByRole('button', { name: 'Copy email' })).toBeInTheDocument()
   })
 
   it.each(TOOLS.map((tool) => [tool.path, tool.slug]))(

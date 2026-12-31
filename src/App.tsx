@@ -20,6 +20,7 @@ import { ReadingPlan } from './pages/ReadingPlan'
 import { SermonLength } from './pages/SermonLength'
 import { SermonOutline } from './pages/SermonOutline'
 import { SignPdf } from './pages/SignPdf'
+import { Sponsor } from './pages/Sponsor'
 import { SplitPdf } from './pages/SplitPdf'
 import { TextCleaner } from './pages/TextCleaner'
 import { VerseGraphic } from './pages/VerseGraphic'
@@ -30,6 +31,7 @@ export function AppRoutes() {
     <Layout>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/sponsor" element={<Sponsor />} />
         <Route path="/tools/sermon-length" element={<SermonLength />} />
         <Route path="/tools/sermon-outline" element={<SermonOutline />} />
         <Route path="/tools/order-of-service" element={<OrderOfService />} />

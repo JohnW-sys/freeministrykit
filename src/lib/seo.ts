@@ -1,4 +1,5 @@
-import { HOME_SEO, TOOL_GUIDES, TOOL_SEO, allIndexablePages, type FaqItem, type PageSeo } from '../data/seo'
+import { CONTACT_EMAIL } from '../data/contact'
+import { HOME_SEO, SPONSOR_SEO, TOOL_GUIDES, TOOL_SEO, allIndexablePages, type FaqItem, type PageSeo } from '../data/seo'
 import { TOOLS } from '../data/tools'
 import { absoluteUrl, getSiteUrl } from './siteUrl'
 
@@ -54,6 +55,17 @@ export function homeJsonLd(siteUrl = getSiteUrl()) {
       priceCurrency: 'USD',
     },
     description: HOME_SEO.description,
+  }
+}
+
+export function sponsorJsonLd(siteUrl = getSiteUrl()) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: SPONSOR_SEO.title,
+    url: absoluteUrl(SPONSOR_SEO.path, siteUrl),
+    description: SPONSOR_SEO.description,
+    email: CONTACT_EMAIL,
   }
 }
 
@@ -120,5 +132,6 @@ Sitemap: ${siteUrl}/sitemap.xml
 
 export function seoForPath(pathname: string): PageSeo | undefined {
   if (pathname === '/') return HOME_SEO
+  if (pathname === '/sponsor') return SPONSOR_SEO
   return Object.values(TOOL_SEO).find((page) => page.path === pathname)
 }

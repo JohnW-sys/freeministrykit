@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { CONTACT_EMAIL } from '../data/contact'
 import { TOOLS } from '../data/tools'
 import { readRecent } from '../lib/fileHandoff'
 import { FAVORITES_KEY, usePersistentState } from '../lib/storage'
@@ -96,6 +97,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <nav className="header-nav" aria-label="Primary">
               <Link to="/?panel=saved">Saved{favorites.length ? ` (${favorites.length})` : ''}</Link>
               <Link to="/?panel=recent">Recent{recent.length ? ` (${recent.length})` : ''}</Link>
+              <Link to="/sponsor">Sponsor</Link>
             </nav>
           </div>
         </header>
@@ -117,8 +119,15 @@ export function Layout({ children }: { children: ReactNode }) {
             </div>
             <div className="sponsor-spot">
               <p className="eyebrow">Kept free</p>
-              <p>Kept free by a couple of small sponsor spots.</p>
-              <div className="sponsor-placeholder">Sponsor spot available</div>
+              <p>
+                FreeMinistryKit stays free through a small number of relevant sponsor placements.
+              </p>
+              <p>
+                <Link to="/sponsor">Sponsor FreeMinistryKit</Link>
+              </p>
+              <p>
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              </p>
             </div>
           </div>
         </footer>

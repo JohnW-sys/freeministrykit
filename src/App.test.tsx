@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AppRoutes } from './App'
+import { CONTACT_EMAIL, FEEDBACK_MAILTO, SPONSOR_MAILTO } from './data/contact'
 
 function renderAt(path: string) {
   return render(
@@ -24,6 +26,35 @@ describe('routes and rendering', () => {
     expect(screen.getAllByRole('link', { name: /sermon length/i }).length).toBeGreaterThan(0)
     expect(screen.getByRole('tab', { name: /small groups/i })).toBeInTheDocument()
     expect(screen.getByText(/nothing uploaded/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Sponsor' })).toHaveAttribute('href', '/sponsor')
+    expect(screen.getByRole('link', { name: 'Sponsor FreeMinistryKit' })).toHaveAttribute('href', '/sponsor')
+    expect(screen.getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute(
+      'href',
+      `mailto:${CONTACT_EMAIL}`,
+    )
+  })
+
+  it('renders the sponsor and contact page', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+
+    renderAt('/sponsor')
+    expect(screen.getByRole('heading', { name: /keep these church tools free/i })).toBeInTheDocument()
+    expect(screen.getByText(/22 free browser tools/i)).toBeInTheDocument()
+    expect(screen.getByText(/invasive ad networks or tracking/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Sponsor Inquiry' })).toHaveAttribute('href', SPONSOR_MAILTO)
+    expect(screen.getByRole('link', { name: 'General Feedback / Tool Request' })).toHaveAttribute(
+      'href',
+      FEEDBACK_MAILTO,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Copy email' }))
+    expect(writeText).toHaveBeenCalledWith(CONTACT_EMAIL)
+    expect(screen.getByRole('button', { name: 'Copied!' })).toBeInTheDocument()
   })
 
   it.each([
