@@ -254,6 +254,38 @@ export const TOOL_SEO: Record<string, PageSeo> = {
     changefreq: 'monthly',
     priority: '0.8',
   },
+  'prayer-list': {
+    path: '/tools/prayer-list',
+    title: 'Free Prayer List & Answered Prayer Organizer | FreeMinistryKit',
+    description:
+      'Keep a private prayer list with categories, follow-up notes, and answered prayers. Print a shareable sheet that leaves private requests out.',
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
+  'announcement-loop': {
+    path: '/tools/announcement-loop',
+    title: 'Free Church Announcement Loop & Countdown Screen | FreeMinistryKit',
+    description:
+      'Create looping announcement slides, a pre-service countdown, and a full-screen lobby display. Export PowerPoint or a slide PNG in your browser.',
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
+  'parallel-gospels': {
+    path: '/tools/parallel-gospels',
+    title: 'Free Parallel Gospels & Topical Bible Explorer | FreeMinistryKit',
+    description:
+      'Compare Gospel events side by side and browse public-domain KJV verses by topic. Search, copy, and print a study sheet in your browser.',
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
+  'study-worksheet': {
+    path: '/tools/study-worksheet',
+    title: 'Free Personal Bible Study Worksheet Maker | FreeMinistryKit',
+    description:
+      'Fill out SOAP, inductive, or sermon-note worksheets, use large print, and export a blank page, filled notes, or a multi-week study packet.',
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
 }
 
 export const TOOL_GUIDES: Record<string, ToolGuide> = {
@@ -983,6 +1015,114 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       },
     ],
     related: ['worship-slides', 'order-of-service', 'verse-graphic', 'text-cleaner'],
+  },
+  'prayer-list': {
+    slug: 'prayer-list',
+    steps: [
+      'Add a request with a category, details, and whether it is shareable or private.',
+      'Keep follow-up notes on each open request.',
+      'Mark a request answered, add the answered date, and write a praise note.',
+      'Print or copy the shareable prayer sheet, which leaves private requests out.',
+    ],
+    faqs: [
+      {
+        question: 'Are prayer requests uploaded?',
+        answer:
+          'No. The list stays strictly on this device. Export a JSON backup if you want a copy outside this browser.',
+      },
+      {
+        question: 'What appears on the shareable prayer sheet?',
+        answer:
+          'Only open requests marked Shareable. Private requests and answered prayers stay off the sheet.',
+      },
+      {
+        question: 'Where do answered prayers go?',
+        answer:
+          'Use the Answered Prayers view to see requests you have marked answered, with the date and praise note.',
+      },
+    ],
+    related: ['discussion-guide', 'volunteer-scheduler', 'reading-plan', 'connect-card'],
+  },
+  'announcement-loop': {
+    slug: 'announcement-loop',
+    steps: [
+      'Add announcement slides with a title, details, optional date, expiration, QR URL, or image.',
+      'Choose a theme and slide duration.',
+      'Set a countdown to a clock time or a number of minutes.',
+      'Open full-screen display mode, or export PowerPoint and a slide PNG.',
+    ],
+    faqs: [
+      {
+        question: 'How do expired slides work?',
+        answer:
+          'If a slide has a hide-after date that is already past, it is left out of the loop automatically.',
+      },
+      {
+        question: 'Can this run on a lobby TV?',
+        answer:
+          'Yes. Full-screen display mode runs in the browser. Use arrow keys to change slides, C to toggle the countdown, and Esc to exit.',
+      },
+      {
+        question: 'Are uploaded images sent to a server?',
+        answer:
+          'No. Images and slide text stay in this browser. Export a JSON backup if you want a file copy.',
+      },
+    ],
+    related: ['qr-code', 'worship-slides', 'church-bulletin', 'image-resizer'],
+  },
+  'parallel-gospels': {
+    slug: 'parallel-gospels',
+    steps: [
+      'Open Parallel Gospels and choose an event to compare Matthew, Mark, Luke, and John.',
+      'Search by event name, reference, or a phrase from the public-domain text.',
+      'Switch to Topical Verse Explorer to browse practical topics and copy a verse.',
+      'Print or download a study sheet for the current event or topic.',
+    ],
+    faqs: [
+      {
+        question: 'Which Bible translation is used?',
+        answer:
+          'The explorer uses public-domain King James Version text only. It does not include copyrighted modern translations.',
+      },
+      {
+        question: 'Why is a Gospel column sometimes empty?',
+        answer:
+          'Not every event appears in all four Gospels. Empty columns are marked so the comparison stays honest.',
+      },
+      {
+        question: 'Can I print a study sheet?',
+        answer:
+          'Yes. Use the study sheet button to download a PDF of the current Gospel event or topic.',
+      },
+    ],
+    related: ['passage-formatter', 'reading-plan', 'study-worksheet', 'verse-graphic'],
+  },
+  'study-worksheet': {
+    slug: 'study-worksheet',
+    steps: [
+      'Choose SOAP, Inductive Study, or Sermon Notes.',
+      'Fill in the passage and prompts on screen, or leave them blank for a printable sheet.',
+      'Turn on Large Print if you want bigger type.',
+      'Export a blank worksheet, filled notes, or a multi-week packet, and save notes locally.',
+    ],
+    faqs: [
+      {
+        question: 'What is SOAP?',
+        answer:
+          'SOAP stands for Scripture, Observation, Application, and Prayer. It is a simple pattern for personal Bible study.',
+      },
+      {
+        question: 'Are my notes saved online?',
+        answer:
+          'No. Notes stay in this browser. Export a JSON backup if you want a file outside this device.',
+      },
+      {
+        question: 'Can I print blank worksheets for a class?',
+        answer:
+          'Yes. Download a blank worksheet or a multi-week packet with empty lines for writing.',
+      },
+    ],
+    related: ['parallel-gospels', 'passage-formatter', 'sermon-outline', 'discussion-guide'],
   },
 }
 

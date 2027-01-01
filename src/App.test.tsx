@@ -20,7 +20,7 @@ describe('routes and rendering', () => {
     expect(screen.getAllByText('FreeMinistryKit').length).toBeGreaterThan(1)
     expect(screen.getByText('freeministrykit.com')).toBeInTheDocument()
     expect(screen.getByPlaceholderText(/search tools/i)).toBeInTheDocument()
-    expect(screen.getByText(/26 free tools/i)).toBeInTheDocument()
+    expect(screen.getByText(/30 free tools/i)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /drop any file/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /sermon time estimator/i })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /sermon length/i }).length).toBeGreaterThan(0)
@@ -125,6 +125,10 @@ describe('routes and rendering', () => {
     ['/tools/worship-slides', 'Worship Lyric Slide Maker'],
     ['/tools/giving-statements', 'Year-End Giving Statement Generator'],
     ['/tools/chord-transposer', 'Worship Chord Transposer & Setlist Builder'],
+    ['/tools/prayer-list', 'Prayer List & Answered Prayer Organizer'],
+    ['/tools/announcement-loop', 'Church Announcement Loop & Countdown Screen'],
+    ['/tools/parallel-gospels', 'Parallel Gospels & Topical Bible Explorer'],
+    ['/tools/study-worksheet', 'Personal Bible Study Worksheet Maker'],
   ])('renders %s', (path, heading) => {
     renderAt(path)
     expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()

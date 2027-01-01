@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { AnnouncementLoop } from './pages/AnnouncementLoop'
 import { ChordTransposer } from './pages/ChordTransposer'
 import { ChurchBulletin } from './pages/ChurchBulletin'
 import { CompressPdf } from './pages/CompressPdf'
@@ -16,7 +17,9 @@ import { MergePdf } from './pages/MergePdf'
 import { NotFound } from './pages/NotFound'
 import { OrderOfService } from './pages/OrderOfService'
 import { OrganizePdf } from './pages/OrganizePdf'
+import { ParallelGospels } from './pages/ParallelGospels'
 import { PassageFormatter } from './pages/PassageFormatter'
+import { PrayerList } from './pages/PrayerList'
 import { PreachingCalendar } from './pages/PreachingCalendar'
 import { QrCode } from './pages/QrCode'
 import { ReadingPlan } from './pages/ReadingPlan'
@@ -26,6 +29,7 @@ import { SermonOutline } from './pages/SermonOutline'
 import { SignPdf } from './pages/SignPdf'
 import { Sponsor } from './pages/Sponsor'
 import { SplitPdf } from './pages/SplitPdf'
+import { StudyWorksheet } from './pages/StudyWorksheet'
 import { TextCleaner } from './pages/TextCleaner'
 import { VerseGraphic } from './pages/VerseGraphic'
 import { VolunteerScheduler } from './pages/VolunteerScheduler'
@@ -64,6 +68,10 @@ export function AppRoutes() {
         <Route path="/tools/worship-slides" element={<WorshipSlides />} />
         <Route path="/tools/giving-statements" element={<GivingStatements />} />
         <Route path="/tools/chord-transposer" element={<ChordTransposer />} />
+        <Route path="/tools/prayer-list" element={<PrayerList />} />
+        <Route path="/tools/announcement-loop" element={<AnnouncementLoop />} />
+        <Route path="/tools/parallel-gospels" element={<ParallelGospels />} />
+        <Route path="/tools/study-worksheet" element={<StudyWorksheet />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>

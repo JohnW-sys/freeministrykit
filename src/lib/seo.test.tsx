@@ -19,8 +19,8 @@ function renderAt(path: string) {
 }
 
 describe('SEO metadata and crawl files', () => {
-  it('gives the home page, sponsor page, request page, and all 26 tools unique titles, descriptions, and FAQs', () => {
-    expect(TOOLS).toHaveLength(26)
+  it('gives the home page, sponsor page, request page, and all 30 tools unique titles, descriptions, and FAQs', () => {
+    expect(TOOLS).toHaveLength(30)
     const titles = [
       HOME_SEO.title,
       SPONSOR_SEO.title,
@@ -33,8 +33,8 @@ describe('SEO metadata and crawl files', () => {
       REQUEST_SEO.description,
       ...TOOLS.map((tool) => TOOL_SEO[tool.slug].description),
     ]
-    expect(new Set(titles).size).toBe(29)
-    expect(new Set(descriptions).size).toBe(29)
+    expect(new Set(titles).size).toBe(33)
+    expect(new Set(descriptions).size).toBe(33)
     expect(titles.every((title) => title.endsWith('| FreeMinistryKit'))).toBe(true)
     expect(titles.some((title) => title.includes('ShepherdKit'))).toBe(false)
     expect(SPONSOR_SEO.title).toBe('Sponsor & Contact | FreeMinistryKit')
@@ -62,7 +62,7 @@ describe('SEO metadata and crawl files', () => {
   it('lists the home page, sponsor page, request page, and every tool in sitemap.xml and points robots.txt at it', () => {
     const sitemap = buildSitemapXml(DEFAULT_SITE_URL)
     const robots = buildRobotsTxt(DEFAULT_SITE_URL)
-    expect(sitemap.match(/<loc>/g)).toHaveLength(29)
+    expect(sitemap.match(/<loc>/g)).toHaveLength(33)
     expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/</loc>`)
     expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/sponsor/</loc>`)
     expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/request/</loc>`)
@@ -81,7 +81,7 @@ describe('SEO metadata and crawl files', () => {
     const publicRobots = readFileSync(resolve('public/robots.txt'), 'utf8')
     const publicSitemap = readFileSync(resolve('public/sitemap.xml'), 'utf8')
     expect(publicRobots).toContain('Sitemap: https://freeministrykit.com/sitemap.xml')
-    expect(publicSitemap.match(/<loc>/g)).toHaveLength(29)
+    expect(publicSitemap.match(/<loc>/g)).toHaveLength(33)
     expect(publicSitemap).toContain('https://freeministrykit.com/sponsor/')
     expect(publicSitemap).toContain('https://freeministrykit.com/request/')
     expect(publicSitemap).toContain('https://freeministrykit.com/tools/merge-pdf/')
