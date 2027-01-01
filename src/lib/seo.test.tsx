@@ -7,8 +7,8 @@ import { AppRoutes } from '../App'
 import { CONTACT_EMAIL, FEEDBACK_MAILTO, SPONSOR_MAILTO } from '../data/contact'
 import { HOME_SEO, SPONSOR_SEO, TOOL_GUIDES, TOOL_SEO } from '../data/seo'
 import { TOOLS } from '../data/tools'
-import { buildRobotsTxt, buildSitemapXml } from './seo'
-import { DEFAULT_SITE_URL } from './siteUrl'
+import { buildRobotsTxt, buildSitemapXml, seoForPath } from './seo'
+import { DEFAULT_SITE_URL, absoluteUrl, ogImageUrl } from './siteUrl'
 
 function renderAt(path: string) {
   return render(
@@ -54,12 +54,14 @@ describe('SEO metadata and crawl files', () => {
     const sitemap = buildSitemapXml(DEFAULT_SITE_URL)
     const robots = buildRobotsTxt(DEFAULT_SITE_URL)
     expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/</loc>`)
-    expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/sponsor</loc>`)
+    expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}/sponsor/</loc>`)
+    expect(sitemap).not.toContain(`<loc>${DEFAULT_SITE_URL}/sponsor</loc>`)
     expect(sitemap).toContain('<lastmod>')
     expect(sitemap).toContain('<changefreq>')
     expect(sitemap).toContain('<priority>')
     for (const tool of TOOLS) {
-      expect(sitemap).toContain(`<loc>${DEFAULT_SITE_URL}${tool.path}</loc>`)
+      expect(sitemap).toContain(`<loc>${absoluteUrl(tool.path, DEFAULT_SITE_URL)}</loc>`)
+      expect(sitemap).not.toContain(`<loc>${DEFAULT_SITE_URL}${tool.path}</loc>`)
     }
     expect(robots).toContain('Allow: /')
     expect(robots).toContain(`Sitemap: ${DEFAULT_SITE_URL}/sitemap.xml`)
@@ -67,8 +69,21 @@ describe('SEO metadata and crawl files', () => {
     const publicRobots = readFileSync(resolve('public/robots.txt'), 'utf8')
     const publicSitemap = readFileSync(resolve('public/sitemap.xml'), 'utf8')
     expect(publicRobots).toContain('Sitemap: https://freeministrykit.com/sitemap.xml')
-    expect(publicSitemap).toContain('https://freeministrykit.com/sponsor')
-    expect(publicSitemap).toContain('https://freeministrykit.com/tools/merge-pdf')
+    expect(publicSitemap).toContain('https://freeministrykit.com/sponsor/')
+    expect(publicSitemap).toContain('https://freeministrykit.com/tools/merge-pdf/')
+    expect(publicSitemap).not.toContain('<loc>https://freeministrykit.com/sponsor</loc>')
+  })
+
+  it('builds trailing-slash page URLs and an absolute sharing image URL from SITE_URL', () => {
+    expect(absoluteUrl('/', DEFAULT_SITE_URL)).toBe(`${DEFAULT_SITE_URL}/`)
+    expect(absoluteUrl('/sponsor', DEFAULT_SITE_URL)).toBe(`${DEFAULT_SITE_URL}/sponsor/`)
+    expect(absoluteUrl('/sponsor/', DEFAULT_SITE_URL)).toBe(`${DEFAULT_SITE_URL}/sponsor/`)
+    expect(absoluteUrl('/tools/reading-plan', DEFAULT_SITE_URL)).toBe(
+      `${DEFAULT_SITE_URL}/tools/reading-plan/`,
+    )
+    expect(ogImageUrl(DEFAULT_SITE_URL)).toBe(`${DEFAULT_SITE_URL}/og.jpg`)
+    expect(seoForPath('/sponsor/')?.path).toBe('/sponsor')
+    expect(seoForPath('/tools/reading-plan/')?.path).toBe('/tools/reading-plan')
   })
 
   it('updates home page metadata and WebApplication structured data', () => {
@@ -80,8 +95,20 @@ describe('SEO metadata and crawl files', () => {
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
       `${DEFAULT_SITE_URL}/`,
     )
+    expect(document.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(
+      `${DEFAULT_SITE_URL}/`,
+    )
+    expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      `${DEFAULT_SITE_URL}/og.jpg`,
+    )
+    expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
+      `${DEFAULT_SITE_URL}/og.jpg`,
+    )
     expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('WebApplication')
     expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('FreeMinistryKit')
+    expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain(
+      `${DEFAULT_SITE_URL}/og.jpg`,
+    )
     expect(screen.getAllByText('FreeMinistryKit').length).toBeGreaterThan(1)
     expect(screen.getByRole('link', { name: 'Sponsor FreeMinistryKit' })).toHaveAttribute('href', '/sponsor')
     expect(screen.getByRole('link', { name: CONTACT_EMAIL })).toHaveAttribute(
@@ -97,7 +124,7 @@ describe('SEO metadata and crawl files', () => {
       SPONSOR_SEO.description,
     )
     expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      `${DEFAULT_SITE_URL}/sponsor`,
+      `${DEFAULT_SITE_URL}/sponsor/`,
     )
     expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
       SPONSOR_SEO.title,
@@ -106,10 +133,22 @@ describe('SEO metadata and crawl files', () => {
       SPONSOR_SEO.description,
     )
     expect(document.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(
-      `${DEFAULT_SITE_URL}/sponsor`,
+      `${DEFAULT_SITE_URL}/sponsor/`,
+    )
+    expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+      `${DEFAULT_SITE_URL}/og.jpg`,
+    )
+    expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
+      `${DEFAULT_SITE_URL}/og.jpg`,
     )
     expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('ContactPage')
     expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain(CONTACT_EMAIL)
+    expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain(
+      `${DEFAULT_SITE_URL}/sponsor/`,
+    )
+    expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain(
+      `${DEFAULT_SITE_URL}/og.jpg`,
+    )
     expect(screen.getByRole('heading', { name: /keep these church tools free/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Sponsor Inquiry' })).toHaveAttribute('href', SPONSOR_MAILTO)
     expect(screen.getByRole('link', { name: 'General Feedback / Tool Request' })).toHaveAttribute(
@@ -128,12 +167,27 @@ describe('SEO metadata and crawl files', () => {
         TOOL_SEO[slug].description,
       )
       expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-        `${DEFAULT_SITE_URL}${path}`,
+        `${DEFAULT_SITE_URL}${path}/`,
+      )
+      expect(document.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe(
+        `${DEFAULT_SITE_URL}${path}/`,
+      )
+      expect(document.querySelector('meta[property="og:image"]')?.getAttribute('content')).toBe(
+        `${DEFAULT_SITE_URL}/og.jpg`,
+      )
+      expect(document.querySelector('meta[name="twitter:image"]')?.getAttribute('content')).toBe(
+        `${DEFAULT_SITE_URL}/og.jpg`,
       )
       expect(document.querySelector('meta[property="og:title"]')?.getAttribute('content')).toBe(
         TOOL_SEO[slug].title,
       )
       expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain('FreeMinistryKit')
+      expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain(
+        `${DEFAULT_SITE_URL}${path}/`,
+      )
+      expect(document.getElementById('freeministrykit-jsonld')?.textContent).toContain(
+        `${DEFAULT_SITE_URL}/og.jpg`,
+      )
       expect(screen.getAllByText(/FreeMinistryKit/).length).toBeGreaterThan(1)
       expect(screen.getByRole('heading', { name: 'How to use this tool' })).toBeInTheDocument()
       expect(screen.getByText(TOOL_GUIDES[slug].faqs[0].question)).toBeInTheDocument()

@@ -1,7 +1,7 @@
 import { CONTACT_EMAIL } from '../data/contact'
 import { HOME_SEO, SPONSOR_SEO, TOOL_GUIDES, TOOL_SEO, allIndexablePages, type FaqItem, type PageSeo } from '../data/seo'
 import { TOOLS } from '../data/tools'
-import { absoluteUrl, getSiteUrl } from './siteUrl'
+import { absoluteUrl, getSiteUrl, normalizePathname, ogImageUrl } from './siteUrl'
 
 export function upsertMeta(selector: string, attributes: Record<string, string>): void {
   let element = document.head.querySelector(selector)
@@ -17,6 +17,7 @@ export function upsertMeta(selector: string, attributes: Record<string, string>)
 export function applyPageSeo(page: PageSeo, jsonLd: unknown, robots = 'index,follow'): void {
   const siteUrl = getSiteUrl()
   const url = absoluteUrl(page.path, siteUrl)
+  const image = ogImageUrl(siteUrl)
   document.title = page.title
   upsertMeta('meta[name="description"]', { name: 'description', content: page.description })
   upsertMeta('meta[name="robots"]', { name: 'robots', content: robots })
@@ -25,11 +26,11 @@ export function applyPageSeo(page: PageSeo, jsonLd: unknown, robots = 'index,fol
   upsertMeta('meta[property="og:description"]', { property: 'og:description', content: page.description })
   upsertMeta('meta[property="og:type"]', { property: 'og:type', content: 'website' })
   upsertMeta('meta[property="og:url"]', { property: 'og:url', content: url })
-  upsertMeta('meta[property="og:image"]', { property: 'og:image', content: '/og.jpg' })
+  upsertMeta('meta[property="og:image"]', { property: 'og:image', content: image })
   upsertMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' })
   upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: page.title })
   upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: page.description })
-  upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: '/og.jpg' })
+  upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: image })
 
   let script = document.getElementById('freeministrykit-jsonld')
   if (!script) {
@@ -47,6 +48,7 @@ export function homeJsonLd(siteUrl = getSiteUrl()) {
     '@type': 'WebApplication',
     name: 'FreeMinistryKit',
     url: absoluteUrl('/', siteUrl),
+    image: ogImageUrl(siteUrl),
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     offers: {
@@ -64,6 +66,7 @@ export function sponsorJsonLd(siteUrl = getSiteUrl()) {
     '@type': 'ContactPage',
     name: SPONSOR_SEO.title,
     url: absoluteUrl(SPONSOR_SEO.path, siteUrl),
+    image: ogImageUrl(siteUrl),
     description: SPONSOR_SEO.description,
     email: CONTACT_EMAIL,
   }
@@ -80,6 +83,7 @@ export function toolJsonLd(slug: string, siteUrl = getSiteUrl()) {
       '@type': 'SoftwareApplication',
       name: `${tool.name} | FreeMinistryKit`,
       url: absoluteUrl(seo.path, siteUrl),
+      image: ogImageUrl(siteUrl),
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
       offers: {
@@ -131,7 +135,8 @@ Sitemap: ${siteUrl}/sitemap.xml
 }
 
 export function seoForPath(pathname: string): PageSeo | undefined {
-  if (pathname === '/') return HOME_SEO
-  if (pathname === '/sponsor') return SPONSOR_SEO
-  return Object.values(TOOL_SEO).find((page) => page.path === pathname)
+  const path = normalizePathname(pathname)
+  if (path === '/') return HOME_SEO
+  if (path === '/sponsor') return SPONSOR_SEO
+  return Object.values(TOOL_SEO).find((page) => page.path === path)
 }

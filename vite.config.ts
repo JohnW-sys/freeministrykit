@@ -17,9 +17,20 @@ function siteUrlFromEnv(): string {
   return raw.trim().replace(/\/+$/, '') || DEFAULT_SITE_URL
 }
 
+function normalizePathname(path: string): string {
+  if (!path || path === '/') return '/'
+  const withLeadingSlash = path.startsWith('/') ? path : `/${path}`
+  return withLeadingSlash.replace(/\/+$/, '') || '/'
+}
+
 function absoluteUrl(path: string, siteUrl: string): string {
-  if (path === '/' || path === '') return `${siteUrl}/`
-  return `${siteUrl}${path.startsWith('/') ? path : `/${path}`}`
+  const pathname = normalizePathname(path)
+  if (pathname === '/') return `${siteUrl}/`
+  return `${siteUrl}${pathname}/`
+}
+
+function ogImageUrl(siteUrl: string): string {
+  return `${siteUrl}/og.jpg`
 }
 
 function sitemapXml(siteUrl: string): string {
@@ -73,6 +84,7 @@ function applyHtmlSeo(
   jsonLd: unknown,
 ): string {
   const url = absoluteUrl(page.path, siteUrl)
+  const image = ogImageUrl(siteUrl)
   const tags = `
     <meta name="description" content="${escapeHtml(page.description)}" />
     <meta name="robots" content="index,follow" />
@@ -81,14 +93,14 @@ function applyHtmlSeo(
     <meta property="og:description" content="${escapeHtml(page.description)}" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="${escapeHtml(url)}" />
-    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image" content="${escapeHtml(image)}" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(page.title)}" />
     <meta name="twitter:description" content="${escapeHtml(page.description)}" />
-    <meta name="twitter:image" content="/og.jpg" />
+    <meta name="twitter:image" content="${escapeHtml(image)}" />
     <script type="application/ld+json" id="freeministrykit-jsonld">${JSON.stringify(jsonLd)}</script>`
 
   return stripSeoTags(html)
@@ -102,6 +114,7 @@ function homeJsonLd(siteUrl: string) {
     '@type': 'WebApplication',
     name: 'FreeMinistryKit',
     url: absoluteUrl('/', siteUrl),
+    image: ogImageUrl(siteUrl),
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -115,6 +128,7 @@ function sponsorJsonLd(siteUrl: string) {
     '@type': 'ContactPage',
     name: SPONSOR_SEO.title,
     url: absoluteUrl(SPONSOR_SEO.path, siteUrl),
+    image: ogImageUrl(siteUrl),
     description: SPONSOR_SEO.description,
     email: CONTACT_EMAIL,
   }
@@ -130,6 +144,7 @@ function toolJsonLd(slug: string, siteUrl: string) {
       '@type': 'SoftwareApplication',
       name: `${tool?.name ?? slug} | FreeMinistryKit`,
       url: absoluteUrl(seo.path, siteUrl),
+      image: ogImageUrl(siteUrl),
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },

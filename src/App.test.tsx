@@ -57,6 +57,15 @@ describe('routes and rendering', () => {
     expect(screen.getByRole('button', { name: 'Copied!' })).toBeInTheDocument()
   })
 
+  it.each(['/sponsor/', '/tools/reading-plan/'])('renders %s with a trailing slash', (path) => {
+    renderAt(path)
+    if (path.startsWith('/sponsor')) {
+      expect(screen.getByRole('heading', { name: /keep these church tools free/i })).toBeInTheDocument()
+    } else {
+      expect(screen.getByRole('heading', { name: 'Custom Bible Reading Plan Maker' })).toBeInTheDocument()
+    }
+  })
+
   it.each([
     ['/tools/sermon-length', 'Sermon Length & Pacing Calculator'],
     ['/tools/sermon-outline', 'Sermon Outline & Pulpit Sheet Builder'],
