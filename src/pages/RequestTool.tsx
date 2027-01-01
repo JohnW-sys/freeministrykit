@@ -11,7 +11,7 @@ export function RequestTool() {
   const [idea, setIdea] = useState('')
   const [details, setDetails] = useState('')
   const [email, setEmail] = useState('')
-  const [honey, setHoney] = useState('')
+  const [botcheck, setBotcheck] = useState('')
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [error, setError] = useState('')
 
@@ -19,7 +19,7 @@ export function RequestTool() {
     setIdea('')
     setDetails('')
     setEmail('')
-    setHoney('')
+    setBotcheck('')
     setStatus('idle')
     setError('')
   }
@@ -34,7 +34,7 @@ export function RequestTool() {
     setStatus('sending')
     setError('')
     try {
-      await submitToolRequest({ idea, details, email, honey })
+      await submitToolRequest({ idea, details, email, botcheck })
       setStatus('sent')
     } catch {
       setStatus('error')
@@ -97,10 +97,12 @@ export function RequestTool() {
           <label className="hp-field" aria-hidden="true">
             Company
             <input
+              type="checkbox"
+              name="botcheck"
               tabIndex={-1}
               autoComplete="off"
-              value={honey}
-              onChange={(event) => setHoney(event.target.value)}
+              checked={Boolean(botcheck)}
+              onChange={(event) => setBotcheck(event.target.checked ? 'bot' : '')}
             />
           </label>
           {error ? (

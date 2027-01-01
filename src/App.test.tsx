@@ -41,7 +41,10 @@ describe('routes and rendering', () => {
 
   it('renders the request a tool page and submits the form', async () => {
     const user = userEvent.setup()
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     renderAt('/request')
@@ -56,7 +59,16 @@ describe('routes and rendering', () => {
     await user.type(screen.getByLabelText(/tool or feature idea/i), 'Visitor follow-up card')
     await user.type(screen.getByLabelText(/what should it do/i), 'Print a card for first-time guests.')
     await user.click(screen.getByRole('button', { name: 'Send Request' }))
-    expect(fetchMock).toHaveBeenCalled()
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.web3forms.com/submit',
+      expect.objectContaining({
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+      }),
+    )
     expect(await screen.findByText(/thanks! your request has been sent/i)).toBeInTheDocument()
     vi.unstubAllGlobals()
   })

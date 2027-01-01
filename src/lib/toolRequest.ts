@@ -1,22 +1,22 @@
-import { CONTACT_EMAIL } from '../data/contact'
-
-export const FORM_SUBMIT_URL = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`
+export const WEB3FORMS_URL = 'https://api.web3forms.com/submit'
+export const WEB3FORMS_ACCESS_KEY = '4e9e60fe-2d2e-433e-b377-e24d50e018be'
 
 export interface ToolRequestPayload {
   idea: string
   details: string
   email: string
-  honey: string
+  botcheck: string
 }
 
 export function buildToolRequestBody(payload: ToolRequestPayload): Record<string, string> {
+  const idea = payload.idea.trim()
   const body: Record<string, string> = {
-    idea: payload.idea.trim(),
+    access_key: WEB3FORMS_ACCESS_KEY,
+    subject: `FreeMinistryKit Tool Request: ${idea}`,
+    from_name: 'FreeMinistryKit',
+    botcheck: payload.botcheck,
+    idea,
     details: payload.details.trim(),
-    _subject: 'FreeMinistryKit Tool Request',
-    _template: 'table',
-    _captcha: 'false',
-    _honey: payload.honey,
   }
   const email = payload.email.trim()
   if (email) {
@@ -27,8 +27,8 @@ export function buildToolRequestBody(payload: ToolRequestPayload): Record<string
 }
 
 export async function submitToolRequest(payload: ToolRequestPayload): Promise<void> {
-  if (payload.honey.trim()) return
-  const response = await fetch(FORM_SUBMIT_URL, {
+  if (payload.botcheck.trim()) return
+  const response = await fetch(WEB3FORMS_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -36,7 +36,8 @@ export async function submitToolRequest(payload: ToolRequestPayload): Promise<vo
     },
     body: JSON.stringify(buildToolRequestBody(payload)),
   })
-  if (!response.ok) {
+  const data = (await response.json().catch(() => null)) as { success?: boolean } | null
+  if (!response.ok || data?.success !== true) {
     throw new Error('Request failed')
   }
 }

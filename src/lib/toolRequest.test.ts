@@ -1,48 +1,58 @@
 import { describe, expect, it, vi } from 'vitest'
-import { CONTACT_EMAIL } from '../data/contact'
-import { FORM_SUBMIT_URL, buildToolRequestBody, submitToolRequest } from './toolRequest'
+import { WEB3FORMS_ACCESS_KEY, WEB3FORMS_URL, buildToolRequestBody, submitToolRequest } from './toolRequest'
 
 describe('tool request form submit', () => {
-  it('builds a FormSubmit payload with optional reply fields', () => {
+  it('builds a Web3Forms payload with optional reply fields', () => {
     expect(
       buildToolRequestBody({
         idea: 'Visitor card',
         details: 'Print a follow-up card.',
         email: 'pastor@example.church',
-        honey: '',
+        botcheck: '',
       }),
     ).toEqual({
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: 'FreeMinistryKit Tool Request: Visitor card',
+      from_name: 'FreeMinistryKit',
+      botcheck: '',
       idea: 'Visitor card',
       details: 'Print a follow-up card.',
       email: 'pastor@example.church',
       replyto: 'pastor@example.church',
-      _subject: 'FreeMinistryKit Tool Request',
-      _template: 'table',
-      _captcha: 'false',
-      _honey: '',
     })
   })
 
-  it('posts JSON to the FormSubmit ajax endpoint', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+  it('posts JSON to the Web3Forms endpoint and requires success', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ success: true }),
+    })
     vi.stubGlobal('fetch', fetchMock)
     await submitToolRequest({
       idea: 'Visitor card',
       details: 'Print a follow-up card.',
       email: '',
-      honey: '',
+      botcheck: '',
     })
     expect(fetchMock).toHaveBeenCalledWith(
-      FORM_SUBMIT_URL,
+      WEB3FORMS_URL,
       expect.objectContaining({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
+        body: JSON.stringify(
+          buildToolRequestBody({
+            idea: 'Visitor card',
+            details: 'Print a follow-up card.',
+            email: '',
+            botcheck: '',
+          }),
+        ),
       }),
     )
-    expect(FORM_SUBMIT_URL).toBe(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`)
+    expect(WEB3FORMS_URL).toBe('https://api.web3forms.com/submit')
     vi.unstubAllGlobals()
   })
 })
