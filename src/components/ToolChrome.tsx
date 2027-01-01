@@ -37,6 +37,9 @@ export function ToolChrome({
       </header>
       {children}
       <ToolGuide slug={tool.slug} />
+      <p className="tool-request-note no-print">
+        Have an idea to improve this tool or want another one? <Link to="/request">Request a tool</Link>
+      </p>
       <p className="print-only print-brand print-brand-footer">FreeMinistryKit · freeministrykit.com</p>
     </div>
   )

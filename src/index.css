@@ -186,7 +186,8 @@ textarea {
 
 .home,
 .tool-page,
-.sponsor-page {
+.sponsor-page,
+.request-page {
   padding: 1.6rem 0 3rem;
 }
 
@@ -846,6 +847,61 @@ tr.marked td {
   margin: 0;
 }
 
+.request-hero {
+  padding: 0.2rem 0 1.1rem;
+}
+
+.request-section,
+.request-form {
+  margin-bottom: 1rem;
+}
+
+.request-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.request-section p:last-child {
+  margin-bottom: 0;
+}
+
+.audience-pills {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.audience-pills legend {
+  padding: 0;
+}
+
+.request-error {
+  margin: 0;
+  color: var(--danger);
+  font-weight: 650;
+}
+
+.request-callout {
+  text-align: center;
+}
+
+.request-callout p {
+  margin: 0;
+}
+
+.request-callout a,
+.tool-request-note a {
+  color: var(--navy);
+  font-weight: 650;
+}
+
+.tool-request-note {
+  margin: 1.2rem 0 0;
+  color: var(--muted);
+}
+
 .empty {
   padding: 1.1rem;
   border: 1px dashed var(--line);
@@ -915,7 +971,8 @@ tr.done td {
 
   .home,
   .tool-page,
-  .sponsor-page {
+  .sponsor-page,
+  .request-page {
     padding-top: 1.1rem;
   }
 }

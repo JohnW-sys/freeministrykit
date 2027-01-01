@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vitest/config'
 import { CONTACT_EMAIL } from './src/data/contact.ts'
-import { HOME_SEO, SPONSOR_SEO, TOOL_GUIDES, TOOL_SEO, allIndexablePages } from './src/data/seo.ts'
+import { HOME_SEO, REQUEST_SEO, SPONSOR_SEO, TOOL_GUIDES, TOOL_SEO, allIndexablePages } from './src/data/seo.ts'
 import { TOOLS } from './src/data/tools.ts'
 
 const DEFAULT_SITE_URL = 'https://freeministrykit.com'
@@ -134,6 +134,18 @@ function sponsorJsonLd(siteUrl: string) {
   }
 }
 
+function requestJsonLd(siteUrl: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: REQUEST_SEO.title,
+    url: absoluteUrl(REQUEST_SEO.path, siteUrl),
+    image: ogImageUrl(siteUrl),
+    description: REQUEST_SEO.description,
+    email: CONTACT_EMAIL,
+  }
+}
+
 function toolJsonLd(slug: string, siteUrl: string) {
   const seo = TOOL_SEO[slug]
   const guide = TOOL_GUIDES[slug]
@@ -177,6 +189,9 @@ function seoPlugin(): Plugin {
       const sponsorFile = resolve(dist, `.${SPONSOR_SEO.path}`, 'index.html')
       mkdirSync(dirname(sponsorFile), { recursive: true })
       writeFileSync(sponsorFile, applyHtmlSeo(indexHtml, SPONSOR_SEO, siteUrl, sponsorJsonLd(siteUrl)))
+      const requestFile = resolve(dist, `.${REQUEST_SEO.path}`, 'index.html')
+      mkdirSync(dirname(requestFile), { recursive: true })
+      writeFileSync(requestFile, applyHtmlSeo(indexHtml, REQUEST_SEO, siteUrl, requestJsonLd(siteUrl)))
       for (const tool of TOOLS) {
         const seo = TOOL_SEO[tool.slug]
         const file = resolve(dist, `.${tool.path}`, 'index.html')

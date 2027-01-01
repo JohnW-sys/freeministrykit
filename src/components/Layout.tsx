@@ -98,6 +98,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <Link to="/?panel=saved">Saved{favorites.length ? ` (${favorites.length})` : ''}</Link>
               <Link to="/?panel=recent">Recent{recent.length ? ` (${recent.length})` : ''}</Link>
               <Link to="/sponsor">Sponsor</Link>
+              <Link to="/request">Request a Tool</Link>
             </nav>
           </div>
         </header>
@@ -124,6 +125,9 @@ export function Layout({ children }: { children: ReactNode }) {
               </p>
               <p>
                 <Link to="/sponsor">Sponsor FreeMinistryKit</Link>
+              </p>
+              <p>
+                <Link to="/request">Request a Tool</Link>
               </p>
               <p>
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>

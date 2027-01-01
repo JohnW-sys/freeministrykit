@@ -17,6 +17,7 @@ import { PassageFormatter } from './pages/PassageFormatter'
 import { PreachingCalendar } from './pages/PreachingCalendar'
 import { QrCode } from './pages/QrCode'
 import { ReadingPlan } from './pages/ReadingPlan'
+import { RequestTool } from './pages/RequestTool'
 import { SermonLength } from './pages/SermonLength'
 import { SermonOutline } from './pages/SermonOutline'
 import { SignPdf } from './pages/SignPdf'
@@ -32,6 +33,7 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/sponsor" element={<Sponsor />} />
+        <Route path="/request" element={<RequestTool />} />
         <Route path="/tools/sermon-length" element={<SermonLength />} />
         <Route path="/tools/sermon-outline" element={<SermonOutline />} />
         <Route path="/tools/order-of-service" element={<OrderOfService />} />

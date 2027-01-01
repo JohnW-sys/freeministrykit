@@ -1,5 +1,5 @@
 import { CONTACT_EMAIL } from '../data/contact'
-import { HOME_SEO, SPONSOR_SEO, TOOL_GUIDES, TOOL_SEO, allIndexablePages, type FaqItem, type PageSeo } from '../data/seo'
+import { HOME_SEO, REQUEST_SEO, SPONSOR_SEO, TOOL_GUIDES, TOOL_SEO, allIndexablePages, type FaqItem, type PageSeo } from '../data/seo'
 import { TOOLS } from '../data/tools'
 import { absoluteUrl, getSiteUrl, normalizePathname, ogImageUrl } from './siteUrl'
 
@@ -72,6 +72,18 @@ export function sponsorJsonLd(siteUrl = getSiteUrl()) {
   }
 }
 
+export function requestJsonLd(siteUrl = getSiteUrl()) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: REQUEST_SEO.title,
+    url: absoluteUrl(REQUEST_SEO.path, siteUrl),
+    image: ogImageUrl(siteUrl),
+    description: REQUEST_SEO.description,
+    email: CONTACT_EMAIL,
+  }
+}
+
 export function toolJsonLd(slug: string, siteUrl = getSiteUrl()) {
   const seo = TOOL_SEO[slug]
   const guide = TOOL_GUIDES[slug]
@@ -138,5 +150,6 @@ export function seoForPath(pathname: string): PageSeo | undefined {
   const path = normalizePathname(pathname)
   if (path === '/') return HOME_SEO
   if (path === '/sponsor') return SPONSOR_SEO
+  if (path === '/request') return REQUEST_SEO
   return Object.values(TOOL_SEO).find((page) => page.path === path)
 }

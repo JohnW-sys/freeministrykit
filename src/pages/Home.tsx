@@ -241,6 +241,13 @@ export function Home() {
           </div>
         )}
       </section>
+
+      <section className="card request-callout">
+        <p>
+          Missing a tool you need?{' '}
+          <Link to="/request">Suggest a new tool or feature →</Link>
+        </p>
+      </section>
     </div>
   )
 }
