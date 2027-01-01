@@ -31,7 +31,7 @@ export const SPONSOR_SEO: PageSeo = {
   path: '/sponsor',
   title: 'Sponsor & Contact | FreeMinistryKit',
   description:
-    'Sponsor FreeMinistryKit or send feedback. 22 free, no-sign-up browser tools for pastors, small-group leaders, church admins, and Bible readers. Contact hello@freeministrykit.com.',
+    'Sponsor FreeMinistryKit or send feedback. Free, no-sign-up browser tools for pastors, small-group leaders, church admins, and Bible readers. Contact hello@freeministrykit.com.',
   changefreq: 'monthly',
   priority: '0.6',
 }
@@ -219,6 +219,38 @@ export const TOOL_SEO: Record<string, PageSeo> = {
     title: 'Free Scripture Passage Formatter for Slides & Readings | FreeMinistryKit',
     description:
       'Paste a Bible passage to clean bulletin copy, split projection slides, or format a leader and congregation responsive reading.',
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
+  'church-bulletin': {
+    path: '/tools/church-bulletin',
+    title: 'Free Church Bulletin & Folded Program Maker | FreeMinistryKit',
+    description:
+      'Create a Sunday bulletin, funeral program, or wedding program, then export a Letter PDF or a folded half-letter booklet. Drafts stay on your device.',
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
+  'worship-slides': {
+    path: '/tools/worship-slides',
+    title: 'Free Worship Lyric Slide Maker | FreeMinistryKit',
+    description:
+      'Paste hymn lyrics, strip chords, preview slides, and export PowerPoint or ProPresenter text. Includes public-domain hymn examples.',
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
+  'giving-statements': {
+    path: '/tools/giving-statements',
+    title: 'Free Year-End Giving Statement Generator | FreeMinistryKit',
+    description:
+      'Upload a giving CSV, group gifts by donor, and download print-ready year-end statements. Donor data stays on your device and is never uploaded.',
+    changefreq: 'monthly',
+    priority: '0.8',
+  },
+  'chord-transposer': {
+    path: '/tools/chord-transposer',
+    title: 'Free Worship Chord Transposer & Setlist Builder | FreeMinistryKit',
+    description:
+      'Transpose chord charts, try capo suggestions, build a setlist, and export a band packet PDF or song usage CSV. Runs locally in your browser.',
     changefreq: 'monthly',
     priority: '0.8',
   },
@@ -843,6 +875,114 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       },
     ],
     related: ['verse-graphic', 'discussion-guide', 'text-cleaner', 'sermon-outline'],
+  },
+  'church-bulletin': {
+    slug: 'church-bulletin',
+    steps: [
+      'Choose Weekly Sunday Bulletin, Funeral / Memorial Program, or Wedding Program.',
+      'Edit the cover details, order of worship, announcements, sermon notes, and church contact info.',
+      'Download a single-sheet Letter PDF, or a folded half-letter booklet imposed for double-sided printing.',
+      'Export a JSON backup if you want a copy outside this browser.',
+    ],
+    faqs: [
+      {
+        question: 'How does the folded booklet print?',
+        answer:
+          'The booklet PDF places pages 4 and 1 on the front of a landscape Letter sheet, and pages 2 and 3 on the back, so it folds into a half-letter program.',
+      },
+      {
+        question: 'Is my bulletin saved online?',
+        answer:
+          'No. The draft stays in this browser. Use the JSON backup if you want a file you can keep elsewhere.',
+      },
+      {
+        question: 'Can I switch templates after I start editing?',
+        answer:
+          'Yes. Choosing another template loads that starter text. Export a JSON backup first if you want to keep the current draft.',
+      },
+    ],
+    related: ['order-of-service', 'sermon-outline', 'passage-formatter', 'merge-pdf'],
+  },
+  'worship-slides': {
+    slug: 'worship-slides',
+    steps: [
+      'Paste lyrics, or load a public-domain hymn example.',
+      'Set lines per slide and choose a dark, light, or warm background.',
+      'Preview the slides, then open full-screen presentation mode and use arrow keys or clicks to advance.',
+      'Export a PowerPoint file or ProPresenter-ready text.',
+    ],
+    faqs: [
+      {
+        question: 'Does the tool remove chords?',
+        answer:
+          'Yes. Chord lines and inline chords such as [G] or [Am7] are stripped so the slides show lyrics only.',
+      },
+      {
+        question: 'Which sample songs are included?',
+        answer:
+          'The examples are public-domain hymns such as Amazing Grace, Holy Holy Holy, Come Thou Fount, and the Doxology. Do not paste copyrighted modern lyrics unless you have permission to project them.',
+      },
+      {
+        question: 'Are the lyrics uploaded to make slides?',
+        answer:
+          'No. Slide splitting, preview, and export all happen in your browser.',
+      },
+    ],
+    related: ['chord-transposer', 'verse-graphic', 'passage-formatter', 'image-resizer'],
+  },
+  'giving-statements': {
+    slug: 'giving-statements',
+    steps: [
+      'Upload a CSV or paste spreadsheet rows, or load the labeled sample data.',
+      'Confirm the column mapping for date, donor, amount, fund, and optional address or email.',
+      'Enter the church name, tax year, optional EIN, and acknowledgment wording.',
+      'Download one combined PDF or an individual donor statement.',
+    ],
+    faqs: [
+      {
+        question: 'Is donor data uploaded?',
+        answer:
+          'No. Parsing, totals, and PDF creation all happen on this device. Nothing is sent to a server.',
+      },
+      {
+        question: 'Is the acknowledgment wording official tax advice?',
+        answer:
+          'No. Confirm the exact year-end wording with your church treasurer or accountant before mailing statements.',
+      },
+      {
+        question: 'Can I try the tool without real donor data?',
+        answer:
+          'Yes. Load sample data uses clearly labeled example donors so you can test mapping and PDFs first.',
+      },
+    ],
+    related: ['qr-code', 'merge-pdf', 'volunteer-scheduler', 'connect-card'],
+  },
+  'chord-transposer': {
+    slug: 'chord-transposer',
+    steps: [
+      'Paste a chord chart, including chords above lyrics or inline [G] ChordPro-style chords.',
+      'Transpose by semitone or pick a target key, and review the capo suggestions.',
+      'Add songs to the setlist with capo, BPM, and notes.',
+      'Print a band packet PDF, export song usage CSV, or save a JSON backup.',
+    ],
+    faqs: [
+      {
+        question: 'Which chord notations work?',
+        answer:
+          'The transposer reads chords on their own lines above lyrics and inline ChordPro chords such as [G] or [Am7].',
+      },
+      {
+        question: 'What is the song usage CSV for?',
+        answer:
+          'It lists each setlist song with key, capo, BPM, and notes so a church can keep a simple record for copyright or CCLI reporting.',
+      },
+      {
+        question: 'Is the setlist stored online?',
+        answer:
+          'No. The setlist stays in this browser. Export a JSON backup if you want a file outside this device.',
+      },
+    ],
+    related: ['worship-slides', 'order-of-service', 'verse-graphic', 'text-cleaner'],
   },
 }
 

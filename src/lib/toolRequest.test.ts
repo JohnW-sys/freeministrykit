@@ -1,32 +1,48 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CONTACT_EMAIL } from '../data/contact'
-import {
-  formatToolRequestCopyText,
-  formatToolRequestMailto,
-  formatToolRequestSubject,
-} from './toolRequest'
+import { FORM_SUBMIT_URL, buildToolRequestBody, submitToolRequest } from './toolRequest'
 
-const fields = {
-  idea: 'Visitor follow-up card',
-  audience: 'Church Admin / Volunteer' as const,
-  details: 'Print a card for first-time guests.',
-  name: 'Church secretary',
-}
-
-describe('tool request email formatting', () => {
-  it('builds a mailto link with the request subject and body', () => {
-    expect(formatToolRequestSubject(fields.idea)).toBe('[Tool Request] Visitor follow-up card')
-    const mailto = formatToolRequestMailto(fields)
-    expect(mailto.startsWith(`mailto:${CONTACT_EMAIL}?`)).toBe(true)
-    expect(mailto).toContain(encodeURIComponent('[Tool Request] Visitor follow-up card'))
-    expect(mailto).toContain(encodeURIComponent('Church Admin / Volunteer'))
-    expect(mailto).toContain(encodeURIComponent('Print a card for first-time guests.'))
+describe('tool request form submit', () => {
+  it('builds a FormSubmit payload with optional reply fields', () => {
+    expect(
+      buildToolRequestBody({
+        idea: 'Visitor card',
+        details: 'Print a follow-up card.',
+        email: 'pastor@example.church',
+        honey: '',
+      }),
+    ).toEqual({
+      idea: 'Visitor card',
+      details: 'Print a follow-up card.',
+      email: 'pastor@example.church',
+      replyto: 'pastor@example.church',
+      _subject: 'FreeMinistryKit Tool Request',
+      _template: 'table',
+      _captcha: 'false',
+      _honey: '',
+    })
   })
 
-  it('includes the destination email in the copied suggestion text', () => {
-    const text = formatToolRequestCopyText(fields)
-    expect(text).toContain(`To: ${CONTACT_EMAIL}`)
-    expect(text).toContain('Subject: [Tool Request] Visitor follow-up card')
-    expect(text).toContain('Church secretary')
+  it('posts JSON to the FormSubmit ajax endpoint', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
+    await submitToolRequest({
+      idea: 'Visitor card',
+      details: 'Print a follow-up card.',
+      email: '',
+      honey: '',
+    })
+    expect(fetchMock).toHaveBeenCalledWith(
+      FORM_SUBMIT_URL,
+      expect.objectContaining({
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+      }),
+    )
+    expect(FORM_SUBMIT_URL).toBe(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`)
+    vi.unstubAllGlobals()
   })
 })

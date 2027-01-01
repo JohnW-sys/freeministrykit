@@ -7,8 +7,8 @@ import { reflowBrokenLines, textStats } from './textCleaner'
 import { buildRotation, nextWeekdayDates, rotationCsv } from './volunteers'
 
 describe('new ministry tool logic', () => {
-  it('lists 22 tools and routes dropped files to matching tools', () => {
-    expect(TOOLS).toHaveLength(22)
+  it('lists 26 tools and routes dropped files to matching tools', () => {
+    expect(TOOLS).toHaveLength(26)
     const pdf = new File(['%PDF'], 'bulletin.pdf', { type: 'application/pdf' })
     const image = new File(['img'], 'photo.jpg', { type: 'image/jpeg' })
     const text = new File(['sermon'], 'notes.txt', { type: 'text/plain' })

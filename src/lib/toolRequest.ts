@@ -1,47 +1,42 @@
 import { CONTACT_EMAIL } from '../data/contact'
 
-export const REQUEST_AUDIENCES = [
-  'Pastor / Preacher',
-  'Small-Group Leader',
-  'Church Admin / Volunteer',
-  'Everyday Bible Reader',
-  'Other',
-] as const
+export const FORM_SUBMIT_URL = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`
 
-export type RequestAudience = (typeof REQUEST_AUDIENCES)[number]
-
-export interface ToolRequestFields {
+export interface ToolRequestPayload {
   idea: string
-  audience: RequestAudience
   details: string
-  name: string
+  email: string
+  honey: string
 }
 
-export function formatToolRequestSubject(idea: string): string {
-  return `[Tool Request] ${idea.trim()}`
+export function buildToolRequestBody(payload: ToolRequestPayload): Record<string, string> {
+  const body: Record<string, string> = {
+    idea: payload.idea.trim(),
+    details: payload.details.trim(),
+    _subject: 'FreeMinistryKit Tool Request',
+    _template: 'table',
+    _captcha: 'false',
+    _honey: payload.honey,
+  }
+  const email = payload.email.trim()
+  if (email) {
+    body.email = email
+    body.replyto = email
+  }
+  return body
 }
 
-export function formatToolRequestBody(fields: ToolRequestFields): string {
-  const lines = [
-    `Tool or feature idea: ${fields.idea.trim()}`,
-    `Who it's for: ${fields.audience}`,
-    `What it should do: ${fields.details.trim() || '(not provided)'}`,
-    `Name or church role: ${fields.name.trim() || '(not provided)'}`,
-  ]
-  return lines.join('\n')
-}
-
-export function formatToolRequestMailto(fields: ToolRequestFields): string {
-  const subject = encodeURIComponent(formatToolRequestSubject(fields.idea))
-  const body = encodeURIComponent(formatToolRequestBody(fields))
-  return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`
-}
-
-export function formatToolRequestCopyText(fields: ToolRequestFields): string {
-  return [
-    `To: ${CONTACT_EMAIL}`,
-    `Subject: ${formatToolRequestSubject(fields.idea)}`,
-    '',
-    formatToolRequestBody(fields),
-  ].join('\n')
+export async function submitToolRequest(payload: ToolRequestPayload): Promise<void> {
+  if (payload.honey.trim()) return
+  const response = await fetch(FORM_SUBMIT_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(buildToolRequestBody(payload)),
+  })
+  if (!response.ok) {
+    throw new Error('Request failed')
+  }
 }

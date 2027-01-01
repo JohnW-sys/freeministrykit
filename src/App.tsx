@@ -1,9 +1,12 @@
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { ChordTransposer } from './pages/ChordTransposer'
+import { ChurchBulletin } from './pages/ChurchBulletin'
 import { CompressPdf } from './pages/CompressPdf'
 import { ConnectCard } from './pages/ConnectCard'
 import { Creeds } from './pages/Creeds'
 import { DiscussionGuide } from './pages/DiscussionGuide'
+import { GivingStatements } from './pages/GivingStatements'
 import { Home } from './pages/Home'
 import { ImageConverter } from './pages/ImageConverter'
 import { ImageResizer } from './pages/ImageResizer'
@@ -26,6 +29,7 @@ import { SplitPdf } from './pages/SplitPdf'
 import { TextCleaner } from './pages/TextCleaner'
 import { VerseGraphic } from './pages/VerseGraphic'
 import { VolunteerScheduler } from './pages/VolunteerScheduler'
+import { WorshipSlides } from './pages/WorshipSlides'
 
 export function AppRoutes() {
   return (
@@ -56,6 +60,10 @@ export function AppRoutes() {
         <Route path="/tools/passage-formatter" element={<PassageFormatter />} />
         <Route path="/tools/volunteer-scheduler" element={<VolunteerScheduler />} />
         <Route path="/tools/text-cleaner" element={<TextCleaner />} />
+        <Route path="/tools/church-bulletin" element={<ChurchBulletin />} />
+        <Route path="/tools/worship-slides" element={<WorshipSlides />} />
+        <Route path="/tools/giving-statements" element={<GivingStatements />} />
+        <Route path="/tools/chord-transposer" element={<ChordTransposer />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>

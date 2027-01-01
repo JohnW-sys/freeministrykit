@@ -42,7 +42,7 @@ export function Sponsor() {
       <section className="card sponsor-section">
         <h2>What FreeMinistryKit is</h2>
         <p>
-          FreeMinistryKit offers 22 free browser tools for sermon prep, small-group planning, church
+          FreeMinistryKit offers free browser tools for sermon prep, small-group planning, church
           PDFs, media, and Bible study. There is no sign-up. Each tool runs locally in the browser, so
           files and drafts stay on the visitor’s device.
         </p>

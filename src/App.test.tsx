@@ -20,7 +20,7 @@ describe('routes and rendering', () => {
     expect(screen.getAllByText('FreeMinistryKit').length).toBeGreaterThan(1)
     expect(screen.getByText('freeministrykit.com')).toBeInTheDocument()
     expect(screen.getByPlaceholderText(/search tools/i)).toBeInTheDocument()
-    expect(screen.getByText(/22 free tools/i)).toBeInTheDocument()
+    expect(screen.getByText(/26 free tools/i)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /drop any file/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /sermon time estimator/i })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /sermon length/i }).length).toBeGreaterThan(0)
@@ -39,39 +39,26 @@ describe('routes and rendering', () => {
     )
   })
 
-  it('renders the request a tool page and copies a suggestion', async () => {
+  it('renders the request a tool page and submits the form', async () => {
     const user = userEvent.setup()
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: { writeText },
-    })
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('fetch', fetchMock)
 
     renderAt('/request')
-    expect(screen.getByRole('heading', { name: /suggest a tool or improvement/i })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pastor / Preacher' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Small-Group Leader' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Church Admin / Volunteer' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Everyday Bible Reader' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Other' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Request a Tool' })).toBeInTheDocument()
+    expect(screen.getByText(/send it straight to us/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Open in Email' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copy Suggestion' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Open in Email' }))
-    expect(screen.getByRole('alert')).toHaveTextContent(/short tool or feature idea/i)
+    await user.click(screen.getByRole('button', { name: 'Send Request' }))
+    expect(screen.getByRole('alert')).toHaveTextContent(/tool idea/i)
 
     await user.type(screen.getByLabelText(/tool or feature idea/i), 'Visitor follow-up card')
-    await user.click(screen.getByRole('button', { name: 'Church Admin / Volunteer' }))
-    await user.type(
-      screen.getByLabelText(/what it should do/i),
-      'Print a card for first-time guests.',
-    )
-    await user.click(screen.getByRole('button', { name: 'Copy Suggestion' }))
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Visitor follow-up card'))
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining(CONTACT_EMAIL))
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('[Tool Request] Visitor follow-up card'))
-    expect(screen.getByRole('button', { name: 'Copied!' })).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Copy email' }))
-    expect(writeText).toHaveBeenCalledWith(CONTACT_EMAIL)
+    await user.type(screen.getByLabelText(/what should it do/i), 'Print a card for first-time guests.')
+    await user.click(screen.getByRole('button', { name: 'Send Request' }))
+    expect(fetchMock).toHaveBeenCalled()
+    expect(await screen.findByText(/thanks! your request has been sent/i)).toBeInTheDocument()
+    vi.unstubAllGlobals()
   })
 
   it('renders the sponsor and contact page', async () => {
@@ -84,7 +71,7 @@ describe('routes and rendering', () => {
 
     renderAt('/sponsor')
     expect(screen.getByRole('heading', { name: /keep these church tools free/i })).toBeInTheDocument()
-    expect(screen.getByText(/22 free browser tools/i)).toBeInTheDocument()
+    expect(screen.getByText(/free browser tools/i)).toBeInTheDocument()
     expect(screen.getByText(/invasive ad networks or tracking/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Sponsor Inquiry' })).toHaveAttribute('href', SPONSOR_MAILTO)
     expect(screen.getByRole('link', { name: 'General Feedback / Tool Request' })).toHaveAttribute(
@@ -104,7 +91,7 @@ describe('routes and rendering', () => {
       if (path.startsWith('/sponsor')) {
         expect(screen.getByRole('heading', { name: /keep these church tools free/i })).toBeInTheDocument()
       } else if (path.startsWith('/request')) {
-        expect(screen.getByRole('heading', { name: /suggest a tool or improvement/i })).toBeInTheDocument()
+        expect(screen.getByRole('heading', { name: 'Request a Tool' })).toBeInTheDocument()
       } else {
         expect(screen.getByRole('heading', { name: 'Custom Bible Reading Plan Maker' })).toBeInTheDocument()
       }
@@ -134,6 +121,10 @@ describe('routes and rendering', () => {
     ['/tools/passage-formatter', 'Scripture Passage Formatter'],
     ['/tools/volunteer-scheduler', 'Volunteer & Small-Group Rotation Scheduler'],
     ['/tools/text-cleaner', 'Clean Text & Reading-Time Formatter'],
+    ['/tools/church-bulletin', 'Church Bulletin & Folded Program Maker'],
+    ['/tools/worship-slides', 'Worship Lyric Slide Maker'],
+    ['/tools/giving-statements', 'Year-End Giving Statement Generator'],
+    ['/tools/chord-transposer', 'Worship Chord Transposer & Setlist Builder'],
   ])('renders %s', (path, heading) => {
     renderAt(path)
     expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument()

@@ -17,6 +17,7 @@ FreeMinistryKit is a no-sign-up toolkit that runs entirely in the browser. Files
 - Small-Group Discussion Guide Maker
 - Custom Bible Reading Plan Maker
 - Volunteer & Small-Group Rotation Scheduler
+- Year-End Giving Statement Generator
 
 ### PDF & Printouts
 - Merge PDFs
@@ -25,12 +26,15 @@ FreeMinistryKit is a no-sign-up toolkit that runs entirely in the browser. Files
 - Images to PDF
 - Compress PDF
 - Sign & Stamp PDF
+- Church Bulletin & Folded Program Maker
 
 ### Church Media & Images
 - Church QR Code Maker
 - Image Resizer & Compressor
 - Image Converter
 - Printable Invite & Connect Card Maker
+- Worship Lyric Slide Maker
+- Worship Chord Transposer & Setlist Builder
 
 ### Bible Study
 - Scripture Verse Slide & Graphic Maker

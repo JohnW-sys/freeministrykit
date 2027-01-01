@@ -1,62 +1,45 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { SeoHead } from '../components/SeoHead'
 import { CONTACT_EMAIL } from '../data/contact'
 import { REQUEST_SEO } from '../data/seo'
-import { copyText } from '../lib/download'
 import { requestJsonLd } from '../lib/seo'
-import {
-  REQUEST_AUDIENCES,
-  formatToolRequestCopyText,
-  formatToolRequestMailto,
-  type RequestAudience,
-} from '../lib/toolRequest'
+import { submitToolRequest } from '../lib/toolRequest'
 
 export function RequestTool() {
   const jsonLd = useMemo(() => requestJsonLd(), [])
   const [idea, setIdea] = useState('')
-  const [audience, setAudience] = useState<RequestAudience>('Pastor / Preacher')
   const [details, setDetails] = useState('')
-  const [name, setName] = useState('')
-  const [ideaError, setIdeaError] = useState('')
-  const [copiedSuggestion, setCopiedSuggestion] = useState(false)
-  const [copiedEmail, setCopiedEmail] = useState(false)
+  const [email, setEmail] = useState('')
+  const [honey, setHoney] = useState('')
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [error, setError] = useState('')
 
-  const fields = { idea, audience, details, name }
-
-  useEffect(() => {
-    if (!copiedSuggestion && !copiedEmail) return
-    const timer = window.setTimeout(() => {
-      setCopiedSuggestion(false)
-      setCopiedEmail(false)
-    }, 2000)
-    return () => window.clearTimeout(timer)
-  }, [copiedEmail, copiedSuggestion])
-
-  function requireIdea(): boolean {
-    if (idea.trim()) {
-      setIdeaError('')
-      return true
-    }
-    setIdeaError('Add a short tool or feature idea before sending or copying.')
-    return false
+  function resetForm() {
+    setIdea('')
+    setDetails('')
+    setEmail('')
+    setHoney('')
+    setStatus('idle')
+    setError('')
   }
 
-  function openEmail(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!requireIdea()) return
-    window.location.href = formatToolRequestMailto(fields)
-  }
-
-  async function copySuggestion() {
-    if (!requireIdea()) return
-    const ok = await copyText(formatToolRequestCopyText(fields))
-    if (ok) setCopiedSuggestion(true)
-  }
-
-  async function copyEmail() {
-    const ok = await copyText(CONTACT_EMAIL)
-    if (ok) setCopiedEmail(true)
+    if (!idea.trim() || !details.trim()) {
+      setError('Add a tool idea and a short description of what it should do.')
+      setStatus('error')
+      return
+    }
+    setStatus('sending')
+    setError('')
+    try {
+      await submitToolRequest({ idea, details, email, honey })
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+      setError(`The request could not be sent. Please try again or email ${CONTACT_EMAIL}.`)
+    }
   }
 
   return (
@@ -68,118 +51,68 @@ export function RequestTool() {
         <span>Request a Tool</span>
       </p>
       <header className="request-hero">
-        <p className="eyebrow">Request a Tool</p>
-        <h1>Suggest a tool or improvement</h1>
-        <p className="lede">
-          FreeMinistryKit is a small set of free browser tools for pastors, small-group leaders, church
-          admins, and everyday Bible readers. If something is missing, or a current tool could work
-          better, send a short note.
-        </p>
+        <h1>Request a Tool</h1>
+        <p className="lede">Missing a tool you need or have an idea to improve one? Send it straight to us.</p>
       </header>
 
-      <section className="card request-section">
-        <h2>What to include</h2>
-        <p>
-          A useful request names the task, who it is for, and the problem it should solve. There is no
-          account and no form service. The buttons below open your email app or copy the note so you
-          can paste it into webmail.
-        </p>
-        <p>
-          Suggestions are read as time allows. This page does not promise a ship date or a public
-          roadmap.
-        </p>
-      </section>
-
-      <form className="card request-form" onSubmit={openEmail} noValidate>
-        <label>
-          Tool or feature idea
-          <input
-            value={idea}
-            onChange={(event) => {
-              setIdea(event.target.value)
-              if (ideaError) setIdeaError('')
-            }}
-            placeholder="Example: printable visitor follow-up card"
-            required
-            aria-invalid={ideaError ? true : undefined}
-            aria-describedby={ideaError ? 'idea-error' : undefined}
-          />
-        </label>
-        {ideaError ? (
-          <p className="request-error" id="idea-error" role="alert">
-            {ideaError}
-          </p>
-        ) : null}
-
-        <fieldset className="audience-pills">
-          <legend>Who it&apos;s for</legend>
-          <div className="chip-row">
-            {REQUEST_AUDIENCES.map((item) => (
-              <button
-                key={item}
-                type="button"
-                className={audience === item ? 'chip active' : 'chip'}
-                aria-pressed={audience === item}
-                onClick={() => setAudience(item)}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-
-        <label>
-          What it should do / problem it solves
-          <textarea
-            rows={5}
-            value={details}
-            onChange={(event) => setDetails(event.target.value)}
-            placeholder="Describe the Sunday, class, or study task this would help with."
-          />
-        </label>
-
-        <label>
-          Name or church role <span className="muted">(optional)</span>
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Example: youth pastor, church secretary"
-          />
-        </label>
-
-        <div className="contact-actions">
-          <button type="submit" className="btn primary">
-            Open in Email
+      {status === 'sent' ? (
+        <section className="card request-section" aria-live="polite">
+          <h2>Thanks! Your request has been sent.</h2>
+          <p>We read every note. A reply is sent only if you included an email address.</p>
+          <button type="button" className="btn primary" onClick={resetForm}>
+            Send another request
           </button>
-          <button type="button" className="btn" onClick={() => void copySuggestion()}>
-            {copiedSuggestion ? 'Copied!' : 'Copy Suggestion'}
+        </section>
+      ) : (
+        <form className="card request-form" onSubmit={(event) => void onSubmit(event)} noValidate>
+          <label>
+            Tool or feature idea
+            <input
+              value={idea}
+              onChange={(event) => setIdea(event.target.value)}
+              placeholder="Example: printable visitor follow-up card"
+              required
+            />
+          </label>
+          <label>
+            What should it do?
+            <textarea
+              rows={5}
+              value={details}
+              onChange={(event) => setDetails(event.target.value)}
+              placeholder="Describe the Sunday, class, or study task this would help with."
+              required
+            />
+          </label>
+          <label>
+            Your email (optional)
+            <input
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+            />
+            <span className="muted">Only if you'd like a reply</span>
+          </label>
+          <label className="hp-field" aria-hidden="true">
+            Company
+            <input
+              tabIndex={-1}
+              autoComplete="off"
+              value={honey}
+              onChange={(event) => setHoney(event.target.value)}
+            />
+          </label>
+          {error ? (
+            <p className="request-error" role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button type="submit" className="btn primary" disabled={status === 'sending'}>
+            {status === 'sending' ? 'Sending…' : 'Send Request'}
           </button>
-        </div>
-        <p className="muted copy-status" aria-live="polite">
-          {copiedSuggestion
-            ? 'Suggestion copied. Paste it into your email and send it to hello@freeministrykit.com.'
-            : 'Open in Email uses your mail app. Copy Suggestion is the fallback for webmail.'}
-        </p>
-      </form>
-
-      <section className="card request-section">
-        <h2>Email</h2>
-        <p>
-          Write directly to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> if you would rather
-          skip the form.
-        </p>
-        <div className="contact-actions">
-          <a className="btn" href={`mailto:${CONTACT_EMAIL}`}>
-            {CONTACT_EMAIL}
-          </a>
-          <button type="button" className="btn ghost" onClick={() => void copyEmail()}>
-            {copiedEmail ? 'Copied!' : 'Copy email'}
-          </button>
-        </div>
-        <p className="muted copy-status" aria-live="polite">
-          {copiedEmail ? `${CONTACT_EMAIL} copied to the clipboard.` : `Email: ${CONTACT_EMAIL}`}
-        </p>
-      </section>
+        </form>
+      )}
     </div>
   )
 }
